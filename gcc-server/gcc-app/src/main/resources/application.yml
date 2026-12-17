@@ -1,0 +1,72 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: gcc-server
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:gcc}
+    username: ${DB_USER:gcc_app}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: gcc-hikari
+      minimum-idle: 10
+      maximum-pool-size: 50
+      connection-timeout: 5000
+      idle-timeout: 300000
+      max-lifetime: 1800000
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+  global-config:
+    banner: false
+
+gcc:
+  async:
+    adapter:
+      core-pool-size: 8
+      max-pool-size: 32
+      queue-capacity: 200
+      keep-alive-seconds: 60
+      thread-name-prefix: gcc-adapter-
+    ecc-report:
+      core-pool-size: 4
+      max-pool-size: 16
+      queue-capacity: 500
+      keep-alive-seconds: 60
+      thread-name-prefix: gcc-ecc-report-
+    sse-push:
+      core-pool-size: 4
+      max-pool-size: 16
+      queue-capacity: 1000
+      keep-alive-seconds: 60
+      thread-name-prefix: gcc-sse-push-
+  http:
+    max-total: 200
+    default-max-per-route: 50
+    connect-timeout-ms: 3000
+    connection-request-timeout-ms: 2000
+    response-timeout-ms: 10000
+    validate-after-inactivity-seconds: 30
+    evict-idle-seconds: 60
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
